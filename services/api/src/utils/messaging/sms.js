@@ -89,8 +89,6 @@ function validateSignature(ctx) {
 
   logger.info('Incoming webhook');
   logger.info(`Webhook url ${url}`);
-  logger.info(`Webhook header ${signature}`);
-  logger.info(`Webhook auth token ${AUTH_TOKEN}`);
 
   if (!twilio.validateRequest(AUTH_TOKEN, signature, url, body)) {
     ctx.throw(400, 'Invalid Message Signature');
