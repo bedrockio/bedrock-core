@@ -6,20 +6,33 @@ import { Template } from '../models/index.js';
 
 const APP_URL = config.get('APP_URL');
 
-const renderer = new TemplateRenderer({
-  baseUrl: APP_URL,
-  helpers: getHelpers(),
-  params: {
-    // TODO: change to getPublic
-    ...config.getAll(),
-  },
-});
+// A renderer remembers each template by the name it was given, not by its
+// folder, so each folder gets its own renderer: otherwise sms/welcome.txt
+// would be served for email/welcome.md.
+const renderers = new Map();
+
+function getRenderer(dir) {
+  if (!renderers.has(dir)) {
+    renderers.set(
+      dir,
+      new TemplateRenderer({
+        baseUrl: APP_URL,
+        helpers: getHelpers(),
+        params: {
+          // TODO: change to getPublic
+          ...config.getAll(),
+        },
+      }),
+    );
+  }
+  return renderers.get(dir);
+}
 
 async function renderTemplate(options) {
   const { dir, ...rest } = resolveOptions(options);
   const template = await resolveTemplateArg(options);
 
-  return renderer.run({
+  return getRenderer(dir).run({
     dir,
     template,
     params: {

@@ -8,6 +8,26 @@ const APP_NAME = config.get('APP_NAME');
 const API_URL = config.get('API_URL');
 
 describe('renderTemplate', () => {
+  it('should render the file from its own folder when another folder has the same name', async () => {
+    const email = await renderTemplate({
+      channel: 'email',
+      template: 'otp-login-code',
+      params: {
+        code: '123456',
+      },
+    });
+    const sms = await renderTemplate({
+      channel: 'sms',
+      template: 'otp-login-code',
+      params: {
+        code: '123456',
+      },
+    });
+
+    expect(sms.body).toBe(`Your ${APP_NAME} verification code is: 123456`);
+    expect(email.body).not.toBe(sms.body);
+  });
+
   it('should render a raw template', async () => {
     const result = await renderTemplate({
       template: 'Hello {{name}}',
